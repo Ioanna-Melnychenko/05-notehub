@@ -1,11 +1,7 @@
 import css from "./App.module.css";
 import NoteList from "../../components/NoteList/NoteList";
 import SearchBox from "../SearchBox/SearchBox";
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchNotes } from "../../services/noteService";
 import { useState } from "react";
 import Pagination from "../Pagination/Pagination";
@@ -27,12 +23,6 @@ function App() {
 
   const closeModal = () => setIsModalOpen(false);
 
-  const queryClient = useQueryClient();
-
-  const handleCreateSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: ["notes"] });
-    setIsModalOpen(false);
-  };
   const handleSearch = useDebouncedCallback((value: string) => {
     setSearchValue(value);
     setPage(1);
@@ -42,7 +32,9 @@ function App() {
     <div className={css.app}>
       <header className={css.toolbar}>
         <SearchBox onSearch={handleSearch} />
-        <Pagination totalPages={totalPages} page={page} setPage={setPage} />
+        {totalPages > 1 && (
+          <Pagination totalPages={totalPages} page={page} setPage={setPage} />
+        )}
         <button className={css.button} onClick={() => setIsModalOpen(true)}>
           Create note +
         </button>
@@ -50,7 +42,7 @@ function App() {
       {isSuccess && data.notes.length > 0 && <NoteList notes={data.notes} />}
       {isModalOpen && (
         <Modal onClose={closeModal}>
-          <NoteForm onCancel={closeModal} onSuccess={handleCreateSuccess} />
+          <NoteForm onClose={closeModal} />
         </Modal>
       )}
     </div>

@@ -1,13 +1,15 @@
 import css from "./NoteForm.module.css";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import { useMutation } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { createNote } from "../../services/noteService";
 import type { NewNoteContent } from "../../types/note";
 
 interface NoteFormProps {
-  onCancel: () => void;
-  onSuccess: () => void;
+  onClose: () => void;
 }
 
 const initialValues: NewNoteContent = {
@@ -27,11 +29,13 @@ const validationSchema = Yup.object({
     .required("Required"),
 });
 
-export default function NoteForm({ onCancel, onSuccess }: NoteFormProps) {
+export default function NoteForm({ onClose }: NoteFormProps) {
+  const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: createNote,
     onSuccess: () => {
-      onSuccess();
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+      onClose();
     },
   });
 
@@ -95,7 +99,7 @@ export default function NoteForm({ onCancel, onSuccess }: NoteFormProps) {
             <button
               type="button"
               className={css.cancelButton}
-              onClick={onCancel}
+              onClick={onClose}
             >
               Cancel
             </button>

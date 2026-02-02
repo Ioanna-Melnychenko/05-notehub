@@ -28,6 +28,6 @@ export async function createNote(newNote: NewNoteContent) {
 }
 
 export async function deleteNote(id: Note["id"]) {
-    const res = await axios.delete(`/notes/${id}`);
+    const res = await axios.delete<Note>(`/notes/${id}`);
     return res.data;
 }
